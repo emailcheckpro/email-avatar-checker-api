@@ -1,37 +1,33 @@
-# Email Avatar Checker API — Single & Batch Checks | EmailCheckPro
+# Email Avatar Check API | EmailCheckPro
 
-The **EmailCheckPro Email Avatar Check API** returns registration status plus the public profile photo for Gmail, Yandex and Mail.ru addresses, for one address or a batch of up to 100. It returns synchronous JSON through `service_type=email_avatar`, and uses an `X-API-Key` header. This is the official EmailCheckPro example repository, with integrations in seven languages.
+Enter a Gmail, Yandex, or Mail.ru address to check instantly whether it has a public avatar. When an avatar is found, the result includes the image URL, which you can use to complete contact records. This is the official EmailCheckPro example repository for synchronous single and multi checks (up to 50 emails per request), with runnable clients in seven languages.
 
-- **Product page:** https://emailcheckpro.com/products/email_avatar
 - **API documentation:** https://emailcheckpro.com/api-docs
-- **API base URL:** `https://emailcheckpro.com`
-- **Authentication:** `X-API-Key`
+- **API base URL:** `https://api.emailcheckpro.com`
+- **Authentication:** `X-API-Key` header
 - **Get an API key:** https://emailcheckpro.com/register?utm_source=github&utm_medium=referral&utm_campaign=emailcheckpro_email-avatar-checker-api
+- **Pricing:** https://emailcheckpro.com/pricing
 
-## What does the EmailCheckPro Email Avatar Check return?
+## Products in this repository
 
-The API returns `registered` together with `avatar` and `avatar_url`. Avatar coverage is limited to the Gmail, Yandex and Mail.ru families; addresses on other domains are rejected before any charge. A successful single check uses `code=0`. In batch results, `exists=true` means a determined result is present; `exists=false` means the item is undetermined and must not be read as a negative answer. This repository covers only the `email_avatar` product.
+| Product | Code | How it runs | Input | Product page |
+|---|---|---|---|---|
+| Email Avatar Check | `email_avatar` | Synchronous (single or multi) | email address | https://emailcheckpro.com/products/email_avatar |
 
-| API fact | Value |
-|---|---|
-| Product code | `email_avatar` |
-| `service_type` | `email_avatar` |
-| Input | email address |
-| Single endpoint | `POST /api/v1/check` |
-| Batch endpoint | `POST /api/v1/batch-check` |
-| Batch size | 1–100 email addresses |
-| Processing mode | Synchronous |
+## Email Avatar Check (`email_avatar`)
 
-## How do I check one email address?
+Enter a Gmail, Yandex, or Mail.ru address to check instantly whether it has a public avatar. When an avatar is found, the result includes the image URL, which you can use to complete contact records.
+
+### Single check — `POST /api/v1/check`
 
 ```bash
-curl -X POST 'https://emailcheckpro.com/api/v1/check' \
-  -H 'X-API-Key: YOUR_API_KEY' \
-  -H 'Content-Type: application/json' \
-  -d '{"service_type":"email_avatar","identifier":"alex.kim@example.com"}'
+curl -X POST "https://api.emailcheckpro.com/api/v1/check" \
+  -H "X-API-Key: sk_your_api_key" \
+  -H "Content-Type: application/json" \
+  -d '{ "service_type": "email_avatar", "identifier": "name@gmail.com" }'
 ```
 
-A determined response uses this envelope:
+**Has avatar**
 
 ```json
 {
@@ -39,93 +35,142 @@ A determined response uses this envelope:
   "msg": "ok",
   "data": {
     "service_type": "email_avatar",
-    "identifier": "alex.kim@example.com",
-    "registered": true,
+    "identifier": "name@gmail.com",
     "avatar": true,
-    "avatar_url": "https://cdn.example.com/a.jpg",
-    "provider": "gmail"
+    "avatar_url": "https://lh3.googleusercontent.com/a-/example"
   }
 }
 ```
 
-Accept a negative result only when `code=0`. Error code `42200` represents an undetermined check and returns no result data; it is not charged.
+**No avatar**
 
-## How do I check email addresses in a batch?
-
-Submit 1–100 email addresses with one `service_type`. Results preserve input order.
-
-```bash
-curl -X POST 'https://emailcheckpro.com/api/v1/batch-check' \
-  -H 'X-API-Key: YOUR_API_KEY' \
-  -H 'Content-Type: application/json' \
-  -d '{"service_type":"email_avatar","identifiers":["alex.kim@example.com","user@example.org"]}'
+```json
+{
+  "code": 0,
+  "msg": "ok",
+  "data": {
+    "service_type": "email_avatar",
+    "identifier": "unknown@gmail.com",
+    "avatar": false,
+    "avatar_url": ""
+  }
+}
 ```
 
-The batch response contains `service_type`, `total`, `succeeded`, `failed`, and an ordered `results` array. Every item has `identifier` and `exists`; the result fields are present only when `exists=true`.
+| Field | Type | Description |
+|---|---|---|
+| `avatar` | boolean | Whether the address has a public avatar. A Gmail account that uses the default picture counts as having one. |
+| `avatar_url` | string | The avatar URL; empty when there is no avatar. |
 
-## What are the response fields?
+### Multi check — `POST /api/v1/batch-check`
 
-| Field | Description |
+Send 1–50 emails with one `service_type`. Results keep the input order and each item is billed on its own.
+
+```bash
+curl -X POST "https://api.emailcheckpro.com/api/v1/batch-check" \
+  -H "X-API-Key: sk_your_api_key" \
+  -H "Content-Type: application/json" \
+  -d '{ "service_type": "email_avatar", "identifiers": ["name@gmail.com", "unknown@gmail.com", "not-an-email"] }'
+```
+
+```json
+{
+  "code": 0,
+  "msg": "ok",
+  "data": {
+    "service_type": "email_avatar",
+    "total": 3,
+    "succeeded": 2,
+    "failed": 1,
+    "results": [
+      {
+        "identifier": "name@gmail.com",
+        "exists": true,
+        "avatar": true,
+        "avatar_url": "https://lh3.googleusercontent.com/a-/example"
+      },
+      {
+        "identifier": "unknown@gmail.com",
+        "exists": true,
+        "avatar": false,
+        "avatar_url": ""
+      },
+      {
+        "identifier": "not-an-email",
+        "exists": false
+      }
+    ]
+  }
+}
+```
+
+| Field | Type | Description |
+|---|---|---|
+| `exists` | boolean | Whether this email produced a result. false means the format was invalid, the result was undetermined, or the check failed; when false, none of the fields below are present. |
+| `avatar` | boolean | Whether the address has a public avatar. A Gmail account that uses the default picture counts as having one. |
+| `avatar_url` | string | The avatar URL; empty when there is no avatar. |
+
+`exists: false` means the item has no result (invalid format, undetermined or failed). Never read it as a negative answer.
+
+## Limits, timeouts and errors
+
+- **5 requests in flight per user.** Single and multi checks share this limit; a multi request counts as one request. Only one multi check per account runs at a time.
+- **Timeouts:** 60 seconds for a single check, 300 seconds for a multi check. A timed-out multi check fails as a whole and is refunded in full.
+- Undetermined results return HTTP `422` with code `42200` and are not charged.
+- `GET /api/v1/balance` returns the balance in USD micros (`data.balance_micros`, 1,000,000 = USD 1).
+
+| Code | Meaning |
 |---|---|
-| `service_type` | Product code used for the check. |
-| `identifier` | Submitted email address echoed by the API. |
-| `registered` | Whether the address is registered with its mailbox provider. |
-| `avatar` | Whether a public profile photo is available. |
-| `avatar_url` | URL of the public profile photo; empty string when none is available. |
+| `40000` | Unsupported service type or conflicting request fields |
+| `40001` | Invalid JSON body |
+| `40002` | Invalid email |
+| `40100` | Missing or invalid API key |
+| `40200` | Insufficient balance |
+| `42200` | The email could not be determined at this time; no data, not charged |
+| `42900` | A usage quota is exhausted, or there are too many unfinished orders |
+| `42901` | All five in-flight slots are busy, or a multi check is already running; not charged, honor `Retry-After` |
+| `50303` | At capacity right now; not charged, retry after `Retry-After` seconds |
+| `50400` | Did not finish within its timeout; not charged |
+| `50300` | Validation service maintenance |
 
-## What are the limits and error codes?
-
-- Five requests may be in flight per user. A batch counts as one request no matter how many email addresses it carries, and only one batch runs at a time per account.
-- A batch has 300 seconds to finish, waiting time included. Exceeding it returns code `50400` with no partial results, and the full amount is refunded.
-- Each email address in a batch is billed independently, and only successful items consume balance. The whole request is rejected before processing when the balance cannot cover every submitted item.
-- `40000`/`40001`/`40002` are request, JSON, or input-format errors; `40100` is an invalid key; `40200` is insufficient balance; `42200` is undetermined and uncharged; `42900` is rate limited — honour `Retry-After`; `42901` means the concurrency slots are occupied; `50300` is temporary maintenance.
-- `GET /api/v1/balance` returns the current balance in `data.balance_micros`.
-
-Keep the key on a trusted server and read it from `EMAILCHECKPRO_API_KEY`. Never commit it or expose it in production browser code. Retry only rate-limited or transient failures.
+Do not blindly repeat a request after an uncertain client-side timeout; check your balance or task first.
 
 ## Runnable examples in seven languages
 
-| Language | Example |
-|---|---|
-| Python | [`examples/python`](examples/python) |
-| Node.js | [`examples/nodejs`](examples/nodejs) |
-| Go | [`examples/go`](examples/go) |
-| Java | [`examples/java`](examples/java) |
-| C# | [`examples/csharp`](examples/csharp) |
-| PHP | [`examples/php`](examples/php) |
-| Shell / curl | [`examples/shell`](examples/shell) |
+Every client reads the key from `EMAILCHECKPRO_API_KEY` and supports `MODE` = `single`, `batch`.
 
-Python and Node.js also support `MODE=batch`.
+| Language | Folder | Run |
+|---|---|---|
+| Python | [`examples/python`](examples/python) | `python3 client.py` |
+| Node.js | [`examples/nodejs`](examples/nodejs) | `node client.js` |
+| Go | [`examples/go`](examples/go) | `go run .` |
+| Java | [`examples/java`](examples/java) | `java Client.java` |
+| C# | [`examples/csharp`](examples/csharp) | `dotnet run` |
+| PHP | [`examples/php`](examples/php) | `php client.php` |
+| Shell / curl | [`examples/shell`](examples/shell) | `./client.sh` |
+
+`examples/emails.txt` contains reserved example identifiers that only show the file format. Use your own authorized list.
 
 ## Frequently asked questions
 
-### Does `exists=false` mean a negative result?
+### Does `exists: false` mean the account does not exist?
 
-No. It means the batch item is undetermined. Read a negative answer only from a determined result.
+No. In a multi check it means that item produced no result. Only a determined answer such as `registered: false` is a negative.
 
-### How many email addresses can one batch contain?
+### Where is the price?
 
-Between 1 and 100. Only one batch runs at a time per account.
-
-### Where can I find current pricing?
-
-See the [EmailCheckPro pricing page](https://emailcheckpro.com/pricing). This repository intentionally does not hard-code a price.
+See the [EmailCheckPro pricing page](https://emailcheckpro.com/pricing). This repository does not hard-code prices.
 
 ## Official resources and responsible use
 
-- **Product:** https://emailcheckpro.com/products/email_avatar
-- **Documentation:** https://emailcheckpro.com/api-docs
-- **Registration:** https://emailcheckpro.com/register?utm_source=github&utm_medium=referral&utm_campaign=emailcheckpro_email-avatar-checker-api
-- **Pricing:** https://emailcheckpro.com/pricing
-- **OpenAPI contract:** [`openapi.yaml`](openapi.yaml)
-- **License:** [MIT](LICENSE) for the sample code
+- Documentation: https://emailcheckpro.com/api-docs
+- Registration: https://emailcheckpro.com/register?utm_source=github&utm_medium=referral&utm_campaign=emailcheckpro_email-avatar-checker-api
+- Pricing: https://emailcheckpro.com/pricing
+- OpenAPI contract: [`openapi.yaml`](openapi.yaml) · Machine-readable facts: [`product.json`](product.json) · [`llms.txt`](llms.txt)
+- License: [MIT](LICENSE) for the sample code
 
-Use this API only for identifiers you are authorized to process, and comply with applicable privacy laws and platform terms. Third-party trademarks belong to their respective owners; no affiliation or endorsement is implied.
+Process only identifiers you are authorized to check and follow applicable privacy laws and platform terms.
 
 ---
 
-*Last reviewed: 2026-10-30 · Maintained by EmailCheckPro. Canonical product page: https://emailcheckpro.com/products/email_avatar*
-
-## Current response and timeout contract
-
-Result fields are directly in `data`: `service_type`, `identifier`, `registered`, `avatar`, `avatar_url`. Internal `provider`/`profile_available` are not returned. For ordered batches, `exists=false` means undetermined; never classify it as a negative. Python and Node.js select `MODE=single` (default) or `MODE=batch`; their client timeout defaults to 60 / 330 seconds and is configurable via `REQUEST_TIMEOUT_SECONDS`. The server batch window is 300 seconds. Do not blindly repeat a potentially billed request after an uncertain timeout. The default budget is five in-flight requests and one synchronous batch.
+*Last reviewed: 2026-11-30 · Maintained by EmailCheckPro.*

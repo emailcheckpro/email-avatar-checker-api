@@ -1,9 +1,11 @@
-# C# / .NET 6+
+# C# example
 
-From the repository root:
+.NET 8 SDK.
 
-    export EMAILCHECKPRO_API_KEY="YOUR_API_KEY"
-    cd examples/csharp
-    dotnet run
+```sh
+export EMAILCHECKPRO_API_KEY=YOUR_API_KEY
+MODE=single dotnet run
+```
 
-See [the main README](../../README.md) for request and response details.
+`MODE` is one of `single`, `batch`. Optional environment variables: SERVICE_TYPE, IDENTIFIER, IDENTIFIERS, FILE, COUNTRY, TASK_ID, API_BASE_URL.
+Keep the key on a trusted server and never commit it.

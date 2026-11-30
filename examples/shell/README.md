@@ -1,8 +1,11 @@
-# Shell / curl
+# Shell / curl example
 
-From the repository root:
+`bash`, `curl` and `jq`.
 
-    export EMAILCHECKPRO_API_KEY="YOUR_API_KEY"
-    ./examples/shell/email_avatar_checker.sh
+```sh
+export EMAILCHECKPRO_API_KEY=YOUR_API_KEY
+MODE=single ./client.sh
+```
 
-See [the main README](../../README.md) for request and response details.
+`MODE` is one of `single`, `batch`. Optional environment variables: SERVICE_TYPE, IDENTIFIER, IDENTIFIERS, FILE, COUNTRY, TASK_ID, API_BASE_URL.
+Keep the key on a trusted server and never commit it.

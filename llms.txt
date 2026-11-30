@@ -1,31 +1,20 @@
 # EmailCheckPro Email Avatar Check API
-> Official synchronous examples for single and batch email avatar check by EmailCheckPro.
+> Official EmailCheckPro API examples for email_avatar.
 
 ## Canonical resources
-- [Product page](https://emailcheckpro.com/products/email_avatar): Official Email Avatar Check product overview.
-- [API documentation](https://emailcheckpro.com/api-docs): Canonical request, response, limit, and error contract.
-- [GitHub repository](https://github.com/emailcheckpro/email-avatar-checker-api): Official multi-language examples and OpenAPI contract.
-- [Registration](https://emailcheckpro.com/register?utm_source=github&utm_medium=referral&utm_campaign=emailcheckpro_email-avatar-checker-api): Account registration and API-key access.
-- [Pricing](https://emailcheckpro.com/pricing): Current product pricing.
+- [API documentation](https://emailcheckpro.com/api-docs): request, response, limits and error codes.
+- [GitHub repository](https://github.com/emailcheckpro/email-avatar-checker-api): examples in seven languages and the OpenAPI contract.
+- [Pricing](https://emailcheckpro.com/pricing): current prices.
+- [Registration](https://emailcheckpro.com/register): create an account and an API key.
 
-## Product facts
-- Brand: EmailCheckPro.
-- Product code: `email_avatar`.
-- Request `service_type`: `email_avatar`.
-- API base URL: https://emailcheckpro.com.
-- Authentication: X-API-Key request header.
-- Input: email address.
-- Processing: synchronous single or batch response.
-- Examples: Python, Node.js, Go, Java, C#, PHP, Shell.
+## Products
+- `email_avatar` — Email Avatar Check (email address): Enter a Gmail, Yandex, or Mail.ru address to check instantly whether it has a public avatar. When an avatar is found, the result includes the image URL, which you can use to complete contact records. Product page: https://emailcheckpro.com/products/email_avatar
 
-## Integration contract
-- Single check: POST /api/v1/check with service_type and identifier.
-- Batch check: POST /api/v1/batch-check with service_type and 1-100 identifiers, results in submission order.
-- Balance: GET /api/v1/balance returns data.balance_micros.
-- Envelope: code, msg, data. code=0 is a determined result.
-- Undetermined: code 42200, no result data, not charged.
-- Batch items carry exists; result fields appear only when exists is true.
+## Integration facts
+- Base URL: https://api.emailcheckpro.com. Auth header: X-API-Key. Envelope: {code, msg, data}; code 0 is success.
+- Synchronous: POST /api/v1/check (one identifier) or POST /api/v1/batch-check (1–50, ordered). exists=false in a multi result means no result, never a negative.
+- 42200 = undetermined, not charged. 5 requests in flight per user; one multi check at a time; 60 s single / 300 s multi timeouts.
+- GET /api/v1/balance returns data.balance_micros.
+- Read the API key from EMAILCHECKPRO_API_KEY; never expose it in browser code.
 
-## Current response and timeout contract
-
-Result fields are directly in `data`: `service_type`, `identifier`, `registered`, `avatar`, `avatar_url`. Internal `provider`/`profile_available` are not returned. For ordered batches, `exists=false` means undetermined; never classify it as a negative. Python and Node.js select `MODE=single` (default) or `MODE=batch`; their client timeout defaults to 60 / 330 seconds and is configurable via `REQUEST_TIMEOUT_SECONDS`. The server batch window is 300 seconds. Do not blindly repeat a potentially billed request after an uncertain timeout. The default budget is five in-flight requests and one synchronous batch.
+Last reviewed: 2026-11-30.
