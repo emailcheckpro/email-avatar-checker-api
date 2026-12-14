@@ -8,7 +8,9 @@
 - [Registration](https://emailcheckpro.com/register): create an account and an API key.
 
 ## Products
-- `email_avatar` — Email Avatar Check (email address): Enter a Gmail, Yandex, or Mail.ru address to check instantly whether it has a public avatar. When an avatar is found, the result includes the image URL, which you can use to complete contact records. Product page: https://emailcheckpro.com/products/email_avatar
+- `email_avatar` — Email Avatar Check (email address): Check whether a Gmail, Yandex or Mail.ru address has a public avatar, and get the image URL when it does. Product page: https://emailcheckpro.com/products/email_avatar
+
+Use `avatar` for photo availability. The compatibility field `registered` mirrors `avatar`. Neither establishes mailbox ownership. Replace the fictional example.com addresses with authorized Gmail, Yandex or Mail.ru addresses before testing.
 
 ## Integration facts
 - Base URL: https://api.emailcheckpro.com. Auth header: X-API-Key. Envelope: {code, msg, data}; code 0 is success.
@@ -17,4 +19,4 @@
 - GET /api/v1/balance returns data.balance_micros.
 - Read the API key from EMAILCHECKPRO_API_KEY; never expose it in browser code.
 
-Last reviewed: 2026-11-30.
+Last reviewed: 2026-12-14.

@@ -2,7 +2,7 @@
   "name": "Email Avatar Check API",
   "brand": "EmailCheckPro",
   "repository": "emailcheckpro/email-avatar-checker-api",
-  "description": "Enter a Gmail, Yandex, or Mail.ru address to check instantly whether it has a public avatar. When an avatar is found, the result includes the image URL, which you can use to complete contact records.",
+  "description": "Check whether a Gmail, Yandex or Mail.ru address has a public avatar, and get the image URL when it does.",
   "official_site": "https://emailcheckpro.com",
   "canonical_docs": "https://emailcheckpro.com/api-docs",
   "base_url": "https://api.emailcheckpro.com",
@@ -33,6 +33,7 @@
       "input": "email",
       "landing_page": "https://emailcheckpro.com/products/email_avatar",
       "fields": [
+        "registered",
         "avatar",
         "avatar_url"
       ]
@@ -40,5 +41,5 @@
   ],
   "pricing_url": "https://emailcheckpro.com/pricing",
   "license": "MIT",
-  "last_reviewed": "2026-11-30"
+  "last_reviewed": "2026-12-14"
 }

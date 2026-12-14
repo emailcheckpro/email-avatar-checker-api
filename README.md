@@ -1,12 +1,14 @@
 # Email Avatar Check API | EmailCheckPro
 
-Enter a Gmail, Yandex, or Mail.ru address to check instantly whether it has a public avatar. When an avatar is found, the result includes the image URL, which you can use to complete contact records. This is the official EmailCheckPro example repository for synchronous single and multi checks (up to 50 emails per request), with runnable clients in seven languages.
+Check whether a Gmail, Yandex or Mail.ru address has a public avatar, and get the image URL when it does. This is the official EmailCheckPro example repository for synchronous single and multi checks (up to 50 emails per request), with runnable clients in seven languages.
 
 - **API documentation:** https://emailcheckpro.com/api-docs
 - **API base URL:** `https://api.emailcheckpro.com`
 - **Authentication:** `X-API-Key` header
 - **Get an API key:** https://emailcheckpro.com/register?utm_source=github&utm_medium=referral&utm_campaign=emailcheckpro_email-avatar-checker-api
 - **Pricing:** https://emailcheckpro.com/pricing
+
+Use `avatar` for photo availability. The compatibility field `registered` mirrors `avatar`. Neither establishes mailbox ownership. Replace the fictional example.com addresses with authorized Gmail, Yandex or Mail.ru addresses before testing.
 
 ## Products in this repository
 
@@ -16,7 +18,7 @@ Enter a Gmail, Yandex, or Mail.ru address to check instantly whether it has a pu
 
 ## Email Avatar Check (`email_avatar`)
 
-Enter a Gmail, Yandex, or Mail.ru address to check instantly whether it has a public avatar. When an avatar is found, the result includes the image URL, which you can use to complete contact records.
+Check whether a Gmail, Yandex or Mail.ru address has a public avatar, and get the image URL when it does.
 
 ### Single check — `POST /api/v1/check`
 
@@ -24,7 +26,7 @@ Enter a Gmail, Yandex, or Mail.ru address to check instantly whether it has a pu
 curl -X POST "https://api.emailcheckpro.com/api/v1/check" \
   -H "X-API-Key: sk_your_api_key" \
   -H "Content-Type: application/json" \
-  -d '{ "service_type": "email_avatar", "identifier": "name@gmail.com" }'
+  -d '{ "service_type": "email_avatar", "identifier": "user0001@example.com" }'
 ```
 
 **Has avatar**
@@ -35,9 +37,10 @@ curl -X POST "https://api.emailcheckpro.com/api/v1/check" \
   "msg": "ok",
   "data": {
     "service_type": "email_avatar",
-    "identifier": "name@gmail.com",
+    "identifier": "user0001@example.com",
+    "registered": true,
     "avatar": true,
-    "avatar_url": "https://lh3.googleusercontent.com/a-/example"
+    "avatar_url": "https://cdn.example.com/avatar.jpg"
   }
 }
 ```
@@ -50,7 +53,8 @@ curl -X POST "https://api.emailcheckpro.com/api/v1/check" \
   "msg": "ok",
   "data": {
     "service_type": "email_avatar",
-    "identifier": "unknown@gmail.com",
+    "identifier": "user0002@example.com",
+    "registered": false,
     "avatar": false,
     "avatar_url": ""
   }
@@ -59,6 +63,7 @@ curl -X POST "https://api.emailcheckpro.com/api/v1/check" \
 
 | Field | Type | Description |
 |---|---|---|
+| `registered` | boolean | Same value as avatar: true when the address has a public avatar. Kept for compatibility. |
 | `avatar` | boolean | Whether the address has a public avatar. A Gmail account that uses the default picture counts as having one. |
 | `avatar_url` | string | The avatar URL; empty when there is no avatar. |
 
@@ -70,7 +75,7 @@ Send 1–50 emails with one `service_type`. Results keep the input order and eac
 curl -X POST "https://api.emailcheckpro.com/api/v1/batch-check" \
   -H "X-API-Key: sk_your_api_key" \
   -H "Content-Type: application/json" \
-  -d '{ "service_type": "email_avatar", "identifiers": ["name@gmail.com", "unknown@gmail.com", "not-an-email"] }'
+  -d '{ "service_type": "email_avatar", "identifiers": ["user0001@example.com", "user0002@example.com", "not-an-email"] }'
 ```
 
 ```json
@@ -84,14 +89,16 @@ curl -X POST "https://api.emailcheckpro.com/api/v1/batch-check" \
     "failed": 1,
     "results": [
       {
-        "identifier": "name@gmail.com",
+        "identifier": "user0001@example.com",
         "exists": true,
+        "registered": true,
         "avatar": true,
-        "avatar_url": "https://lh3.googleusercontent.com/a-/example"
+        "avatar_url": "https://cdn.example.com/avatar.jpg"
       },
       {
-        "identifier": "unknown@gmail.com",
+        "identifier": "user0002@example.com",
         "exists": true,
+        "registered": false,
         "avatar": false,
         "avatar_url": ""
       },
@@ -107,6 +114,7 @@ curl -X POST "https://api.emailcheckpro.com/api/v1/batch-check" \
 | Field | Type | Description |
 |---|---|---|
 | `exists` | boolean | Whether this email produced a result. false means the format was invalid, the result was undetermined, or the check failed; when false, none of the fields below are present. |
+| `registered` | boolean | Same value as avatar: whether the address has a public avatar. Present only when exists is true. |
 | `avatar` | boolean | Whether the address has a public avatar. A Gmail account that uses the default picture counts as having one. |
 | `avatar_url` | string | The avatar URL; empty when there is no avatar. |
 
@@ -155,7 +163,7 @@ Every client reads the key from `EMAILCHECKPRO_API_KEY` and supports `MODE` = `s
 
 ### Does `exists: false` mean the account does not exist?
 
-No. In a multi check it means that item produced no result. Only a determined answer such as `registered: false` is a negative.
+No. It means this item could not be evaluated. Only interpret the product fields when `exists` is true.
 
 ### Where is the price?
 
@@ -173,4 +181,4 @@ Process only identifiers you are authorized to check and follow applicable priva
 
 ---
 
-*Last reviewed: 2026-11-30 · Maintained by EmailCheckPro.*
+*Last reviewed: 2026-12-14 · Maintained by EmailCheckPro.*

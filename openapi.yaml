@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: EmailCheckPro Email Avatar Check API
-  version: '2026-11-30'
+  version: '2026-12-14'
   description: Official EmailCheckPro contract for email_avatar.
   contact:
     url: https://emailcheckpro.com/api-docs
@@ -16,6 +16,7 @@ x-products:
   input: email
   landing_page: https://emailcheckpro.com/products/email_avatar
   fields:
+  - registered
   - avatar
   - avatar_url
 paths:
@@ -186,11 +187,14 @@ components:
               type: string
             identifier: &id007
               type: string
-            avatar: &id008
+            registered: &id008
+              type: boolean
+              description: 'Same value as avatar: true when the address has a public avatar. Kept for compatibility.'
+            avatar: &id009
               type: boolean
               description: Whether the address has a public avatar. A Gmail account that uses the default picture
                 counts as having one.
-            avatar_url: &id009
+            avatar_url: &id010
               type: string
               description: The avatar URL; empty when there is no avatar.
     BatchResult:
@@ -217,8 +221,9 @@ components:
                 type: object
                 properties:
                   identifier: *id007
-                  avatar: *id008
-                  avatar_url: *id009
+                  registered: *id008
+                  avatar: *id009
+                  avatar_url: *id010
                   exists:
                     type: boolean
                     description: false means no result for this item; never a negative answer.
